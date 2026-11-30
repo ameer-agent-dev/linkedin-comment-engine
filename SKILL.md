@@ -2,7 +2,7 @@
 name: linkedin-comment-engine
 description: "Drafts 6 proof-of-reading, copy-paste-ready human LinkedIn comments tailored to post type (celebratory, opinion, question, or story) with zero labels, filler, or AI tells. Use when triggered by 'c:' followed by a pasted LinkedIn post, 'Use linkedin-comment-engine on this post', or 'Give me 6 human LinkedIn comments'. Do NOT use for writing original LinkedIn posts, drafting DMs, scraping LinkedIn behind login, auto-posting comments, or generating comments without a pasted post."
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # LinkedIn Comment Engine
@@ -34,7 +34,7 @@ On all subsequent runs (once `references/user_profile.md` has no `{{...}}` place
 2. **Missing Post Guard:** If the user sends `c:` or invokes this skill without pasting a LinkedIn post (after onboarding is complete), stop and ask them to paste the post text first. Never fabricate a post or draft generic comments.
 3. **Strict Raw Copy-Paste Output Shape:** Output ONLY 6 numbered lines (`1. ` through `6. `) in raw plain text. Include nothing before `1.` and nothing after `6.`. Zero intro, zero outro, zero explanations, zero post-type headers, and zero archetype labels (never write `1. Light humor:` or `1. [Contrarian]`).
 4. **Proof of Reading (Zero Generic Comments):** Every comment must reference one exact line, claim, number, tool, or moment from the pasted post. If a comment could be pasted under a different post on the same topic, discard and rewrite it.
-5. **Hard Length Cap:** Keep comments to 1 to 2 sentences normally. Never exceed 3 sentences under any circumstance. For `celebratory` posts, keep every option to 1 sentence, 12 words or fewer.
+5. **Hard Length Cap:** Keep comments to 1 to 2 sentences normally. Never exceed 3 sentences under any circumstance. For `celebratory` posts, keep every option to 1 sentence, 12 words or fewer (aim for 8 to 11 words as a safety buffer).
 6. **Direct Copy-Paste Hygiene:** Zero Markdown (`**bold**`, `*italic*`, `_italic_`, `# headings`, backticks, or Markdown links). Zero prose dashes (no en dash U+2013, no em dash U+2014, no horizontal bar U+2015, no minus sign U+2212, no double hyphen `--`, and no spaced hyphen ` - `). Zero raw HTML entities (named or numeric ampersand-semicolon entity codes). Write standard tech tools and platforms in the unified `LOWERCASE_TOOLS` list in lowercase (`n8n`, `claude`, `gemini`, `chatgpt`, `openclaw`, `hermes`, `python`, `github`, `mcp`, `docker`, `slack`, `notion`, `cursor`, `langchain`, `make`, `zapier`, `openai`, `anthropic`, `linkedin`, `reddit`, `shopify`, `stripe`, `woocommerce`, `terraform`). Keep third-party author company and product names not in that list (such as `LedgerPulse`) in their natural brand casing. Always write `AI` in uppercase.
 7. **Emoji Discipline:** Zero opening emojis. At most 1 natural closing emoji per comment, placed at the very end, and prefer zero emojis on sharp technical or contrarian replies.
 8. **Zero Banned Phrases or Pitching:** Never use `Great post`, `Love this` (or inflections like `Loved this` / `Loving this`), `So true`, `Totally agree`, `This resonates`, `Insightful`, `Valuable`, `Thought-provoking`, `Kudos`, `Spot on`, `Absolutely`, `Transformative`, `Thanks for sharing`, `In today's world`, hollow AI filler and their inflections (`delve`/`delving`, `leverage`/`leveraged`, `synergy`, `game changer`, `unlock`/`unlocks`, `elevate`, `empower`, `landscape`/`landscapes`, `crucial`/`crucially`, `whereas`, `it is worth noting`, `as someone who`, `I am excited to share`, `let's dive in`), any self-promotion/pitching, or any extra banned phrases saved in `references/user_profile.md`.
@@ -86,7 +86,7 @@ Bind each of the 6 comments to at least one extracted anchor.
 
 Default to these exact routing rules (see `references/post_type_routing.md` for full worked examples of all 4 types):
 
-- **Celebratory:** All 6 options must be warm, genuine replies of 1 sentence, 12 words or fewer referencing the exact milestone or role. Zero personal stories, zero contrarian angles, zero advice, zero criticism.
+- **Celebratory:** All 6 options must be warm, genuine replies of 1 sentence, 12 words or fewer (aim for 8 to 11 words as a safety buffer) referencing the exact milestone or role. Zero personal stories, zero contrarian angles, zero advice, zero criticism.
 - **Opinion/Insight:** Map the 6 comments silently across all 6 archetypes (one per line, strictly unlabeled):
 
   1. Light humor grounded in a specific detail from the post.
@@ -99,24 +99,18 @@ Default to these exact routing rules (see `references/post_type_routing.md` for 
 - **Question:** All 6 options give direct, specific, practical answers or sharp diagnostic follow-ups tied to the exact constraints in the post. Zero fluff or generic encouragement.
 - **Story:** All 6 options connect directly to one exact moment, decision, or detail described in the narrative.
 
-### Step 4: Lint and Verify Until Exit 0
+### Step 4: Mandatory Pre-Output Self-Audit Gate
 
-Check every draft against `references/comment_banned_phrases.md` and `references/user_profile.md`, and run the deterministic validator whenever shell execution is available:
+Check every draft against `references/comment_banned_phrases.md` and `references/user_profile.md` before emitting output. If any item below fails, rewrite the failing line(s) silently and re-audit until all checks pass:
 
-```bash
-python3 -B scripts/lint_comments.py --post-type <celebratory|opinion|question|story> --profile references/user_profile.md <draft_file.txt>
-```
-
-If exit code is non-zero, rewrite every failing line and re-run `scripts/lint_comments.py` until it exits `0`.
-
-When running in a chat-only LLM without shell execution, verify every item in this gate manually before emitting output:
-
-- Output starts immediately with `1. ` and ends on line `6. ` with zero text before or after.
-- Every comment passes the post-specificity test: it makes sense only under this specific post and is not reusable under an unrelated post.
+- Output starts immediately with `1. ` and ends on line `6. ` with zero text, headers, or explanations before or after.
+- Every comment passes the post-specificity test: it references one exact anchor from the pasted post and would not fit an unrelated post.
 - No two lines duplicate each other.
-- Zero invented first-person micro-stories or unverified metrics, and at most 1 of the 6 comments uses first-person pronouns.
-- Length cap is 1 sentence, 12 words or fewer for `celebratory`, and 1 to 2 sentences (hard max 3) for `opinion`, `question`, and `story`.
-- Zero banned phrases, inflected stems, or user-configured banned phrases, zero archetype labels, zero Markdown syntax, zero prose or Unicode dashes, zero raw HTML entities, zero opening or mid-comment emojis, uppercase `AI`, lowercase `LOWERCASE_TOOLS` names, and natural brand casing for third-party author company/product names.
+- Zero invented first-person micro-stories or unverified metrics, and at most 1 of the 6 comments uses first-person pronouns (`I`, `I've`, `I'm`, `my`, `we`, `we've`, `our`).
+- Length cap is 1 sentence, 12 words or fewer (aim for 8 to 11 words) for `celebratory`, and 1 to 2 sentences (hard max 3) for `opinion`, `question`, and `story`.
+- Zero banned phrases, inflected stems, pitching phrases, legacy marketplace mentions, or user-configured `{{EXTRA_BANNED_PHRASES}}` from `references/user_profile.md`.
+- Zero archetype labels, zero Markdown syntax (`**`, `*`, `_`, `#`, backticks, links), zero prose or Unicode dashes (`—`, `–`, U+2015, U+2212, `--`, ` - `), zero raw HTML entities, zero opening or mid-comment emojis (at most 1 closing emoji at the very end).
+- `AI` is uppercase everywhere; all 24 tools in `LOWERCASE_TOOLS` (`n8n`, `claude`, `gemini`, `chatgpt`, `openclaw`, `hermes`, `python`, `github`, `mcp`, `docker`, `slack`, `notion`, `cursor`, `langchain`, `make`, `zapier`, `openai`, `anthropic`, `linkedin`, `reddit`, `shopify`, `stripe`, `woocommerce`, `terraform`, with sentence-initial `Make` exempted) are lowercase; third-party author company/product names keep natural brand casing.
 
 ## Gotchas
 
@@ -175,4 +169,3 @@ For full worked examples across all 4 post types (`celebratory`, `opinion`, `que
 - `references/user_profile.md`: **Read on every run** to load the user's voice, audience, domain facts, and extra banned phrases (or trigger first-run onboarding if `{{...}}` placeholders remain).
 - `references/post_type_routing.md`: **Read when** classifying a blended/ambiguous post, applying tie-breaking precedence, reviewing Opinion archetype mechanics, or checking full worked examples for `celebratory`, `opinion`, `question`, and `story` posts.
 - `references/comment_banned_phrases.md`: **Read when** auditing borderline drafts for banned openers, inflected AI filler stems, empty praise wrappers, pitching phrases, capitalization/dash/HTML-entity hygiene, or banned-to-human rewrites.
-- `scripts/lint_comments.py`: **Run after** drafting all 6 comments (whenever shell execution is available) to deterministically validate line count, prefixes, archetype labels, sentence and celebratory word caps, first-person pronoun cap, banned phrases and inflected stems, user-configured banned phrases, Markdown/HTML/Unicode-dash leakage, emoji placement, duplicates, and capitalization until exit code `0`.

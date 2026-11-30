@@ -11,7 +11,7 @@
 
 ## Hard-Banned Generic Openers and Cliches
 
-Never use any of the following phrases or their inflected variants anywhere in a comment (case-insensitive, with curly apostrophes and repeated whitespace normalized; all enforced deterministically by `scripts/lint_comments.py`):
+Never use any of the following phrases or their inflected variants anywhere in a comment (case-insensitive, with curly apostrophes and repeated whitespace normalized; enforced in the pre-output self-audit gate):
 
 - `Great post`
 - `Love this` (including `Loved this`, `Loves this`, `Loving this`)
@@ -28,7 +28,7 @@ Never use any of the following phrases or their inflected variants anywhere in a
 - `Thanks for sharing`
 - `In today's world` (and `In today's landscape`, `In today's era`, `In today's fast-paced world`, `In today's digital world`)
 
-Also never use hollow AI filler words, their inflected stems, AI-tell framing phrases, or empty praise wrappers (all enforced by `scripts/lint_comments.py`):
+Also never use hollow AI filler words, their inflected stems, AI-tell framing phrases, or empty praise wrappers (enforced in the pre-output self-audit gate):
 
 - AI filler stems and tell phrases: `delve` (`delves`, `delved`, `delving`), `leverage` (`leverages`, `leveraged`, `leveraging`), `synergy` (`synergies`, `synergistic`), `game changer` (`game-changer`, `game changers`), `unlock` (`unlocks`, `unlocked`, `unlocking`), `elevate` (`elevates`, `elevated`, `elevating`), `empower` (`empowers`, `empowered`, `empowering`), `seamless` (`seamlessly`), `robust` (`robustly`, `robustness`), `cutting edge` (`cutting-edge`), `groundbreaking`, `tapestry`, `moreover`, `furthermore`, `landscape` (`landscapes`), `crucial` (`crucially`), `whereas`, `it is worth noting` (`it's worth noting`), `as someone who`, `I am excited to share` (`I'm excited to share`), `let's dive in` (`lets dive in`).
 - Empty praise wrappers: `couldn't agree more`, `well said`, `100% this`, `gold right here`, `needed to hear this today`.

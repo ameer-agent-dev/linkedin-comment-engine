@@ -51,7 +51,7 @@ SYNTHETIC FIXTURE: sample posts below are invented; never reuse them.
 c: Today marks 2 years since we launched LedgerPulse out of a tiny apartment with 3 beta users. We just crossed 500 paying B2B teams with zero outside funding. Huge thank you to every early customer who trusted a rough v1.
 ```
 
-### Valid 6-Comment Output (`--post-type celebratory`)
+### Valid 6-Comment Output (Celebratory)
 
 ```text
 1. Huge congrats on 500 paying B2B teams with zero outside funding.
@@ -70,7 +70,7 @@ c: Today marks 2 years since we launched LedgerPulse out of a tiny apartment wit
 c: Stop building 12-agent swarms when a single deterministic script plus one structured LLM call solves the problem. Every extra agent handoff adds latency, token drift, and another silent failure point that nobody wants to debug at 2am.
 ```
 
-### Valid 6-Comment Output (`--post-type opinion`)
+### Valid 6-Comment Output (Opinion/Insight)
 
 ```text
 1. Nothing humbles a 12 agent architecture diagram faster than a 2am pager alert.
@@ -89,7 +89,7 @@ c: Stop building 12-agent swarms when a single deterministic script plus one str
 c: Quick question for ops folks running self-hosted automation on a single 4GB VPS. How are you handling webhook bursts when 200+ Shopify order events hit in the same minute without crashing the worker container?
 ```
 
-### Valid 6-Comment Output (`--post-type question`)
+### Valid 6-Comment Output (Question)
 
 ```text
 1. Put redis queue mode in front of the worker so the webhook receiver only acknowledges 200 OK and drops payloads into the queue.
@@ -108,7 +108,7 @@ c: Quick question for ops folks running self-hosted automation on a single 4GB V
 c: Last Tuesday a client called me panicked because their monthly invoice sync sent 43 duplicate reminders to their biggest enterprise account. We spent 90 minutes tracing logs before realizing a manual CSV upload had removed the leading zeros from customer IDs. One tiny formatting quirk cost us a whole morning and taught me to never trust raw spreadsheet exports again.
 ```
 
-### Valid 6-Comment Output (`--post-type story`)
+### Valid 6-Comment Output (Story)
 
 ```text
 1. Stripped leading zeros from a manual CSV upload is the oldest quiet bug in ops and still catches everyone off guard.
